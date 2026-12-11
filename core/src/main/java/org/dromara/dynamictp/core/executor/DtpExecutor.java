@@ -178,7 +178,15 @@ public class DtpExecutor extends ThreadPoolExecutor implements TaskEnhanceAware,
 
     @Override
     public void execute(Runnable command) {
-        command = getEnhancedTask(command);
+        executeEnhancedTask(getEnhancedTask(command));
+    }
+
+    /**
+     * Execute an enhanced task. Subclasses can reuse the same enhanced task for compensation.
+     *
+     * @param command enhanced task
+     */
+    protected void executeEnhancedTask(Runnable command) {
         AwareManager.execute(this, command);
         super.execute(command);
     }

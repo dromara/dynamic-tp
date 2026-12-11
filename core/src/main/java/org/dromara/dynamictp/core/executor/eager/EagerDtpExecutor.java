@@ -90,9 +90,10 @@ public class EagerDtpExecutor extends DtpExecutor {
         if (command == null) {
             throw new NullPointerException();
         }
+        Runnable enhancedTask = getEnhancedTask(command);
         submittedTaskCount.incrementAndGet();
         try {
-            super.execute(command);
+            executeEnhancedTask(enhancedTask);
         } catch (RejectedExecutionException rx) {
             if (getQueue() instanceof TaskQueue) {
                 // If the Executor is close to maximum pool size, concurrent
@@ -100,14 +101,19 @@ public class EagerDtpExecutor extends DtpExecutor {
                 // some tasks being rejected rather than queued.
                 // If this happens, add them to the queue.
                 final TaskQueue queue = (TaskQueue) getQueue();
+                boolean offered;
                 try {
-                    if (!queue.force(command, 0, TimeUnit.MILLISECONDS)) {
-                        submittedTaskCount.decrementAndGet();
-                        throw new RejectedExecutionException("Queue capacity is full.", rx);
-                    }
+                    offered = queue.force(enhancedTask, 0, TimeUnit.MILLISECONDS);
                 } catch (InterruptedException x) {
                     submittedTaskCount.decrementAndGet();
                     throw new RejectedExecutionException(x);
+                } catch (RejectedExecutionException x) {
+                    submittedTaskCount.decrementAndGet();
+                    throw x;
+                }
+                if (!offered) {
+                    submittedTaskCount.decrementAndGet();
+                    throw new RejectedExecutionException("Queue capacity is full.", rx);
                 }
             } else {
                 submittedTaskCount.decrementAndGet();

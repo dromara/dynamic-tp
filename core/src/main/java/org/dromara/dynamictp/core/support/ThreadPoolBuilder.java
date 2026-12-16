@@ -314,6 +314,20 @@ public class ThreadPoolBuilder {
         return this;
     }
 
+    /**
+     * Sets the worker thread factory. The last valid call to this method or
+     * {@link #threadFactory(String)} takes precedence.
+     *
+     * @param threadFactory custom thread factory, ignored if null
+     * @return the ThreadPoolBuilder instance
+     */
+    public ThreadPoolBuilder customThreadFactory(ThreadFactory threadFactory) {
+        if (Objects.nonNull(threadFactory)) {
+            this.threadFactory = threadFactory;
+        }
+        return this;
+    }
+
     public ThreadPoolBuilder allowCoreThreadTimeOut(boolean allowCoreThreadTimeOut) {
         this.allowCoreThreadTimeOut = allowCoreThreadTimeOut;
         return this;

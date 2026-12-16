@@ -22,6 +22,7 @@ import org.dromara.dynamictp.core.support.ThreadPoolBuilder;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ScheduledExecutorService;
@@ -33,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -40,6 +42,56 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * @author <a href = "mailto:kamtohung@gmail.com">KamTo Hung</a>
  */
 public class ThreadPoolBuilderTest {
+
+    @Test
+    void customThreadFactoryHandlesUncaughtTaskFailure() throws Exception {
+        CompletableFuture<Throwable> uncaught = new CompletableFuture<>();
+        ThreadPoolExecutor executor = ThreadPoolBuilder.newBuilder()
+                .threadFactory("original")
+                .customThreadFactory(task -> {
+                    Thread thread = new Thread(task);
+                    thread.setUncaughtExceptionHandler((worker, error) -> uncaught.complete(error));
+                    return thread;
+                })
+                .buildCommon();
+        try {
+            RuntimeException failure = new IllegalStateException("task failed");
+            executor.execute(() -> {
+                throw failure;
+            });
+            assertSame(failure, uncaught.get(3, TimeUnit.SECONDS));
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void dynamicExecutorKeepsCustomFactoryForNullOptions() throws Exception {
+        DtpExecutor executor = ThreadPoolBuilder.newBuilder()
+                .customThreadFactory(task -> new Thread(task, "custom-worker"))
+                .threadFactory(null)
+                .customThreadFactory(null)
+                .buildDynamic();
+        try {
+            assertEquals("custom-worker", executor.submit(() -> Thread.currentThread().getName())
+                    .get(3, TimeUnit.SECONDS));
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void scheduledExecutorUsesCustomThreadFactory() throws Exception {
+        ScheduledExecutorService executor = ThreadPoolBuilder.newBuilder()
+                .customThreadFactory(task -> new Thread(task, "scheduled-worker"))
+                .buildScheduled();
+        try {
+            assertEquals("scheduled-worker", executor.schedule(() -> Thread.currentThread().getName(),
+                    0, TimeUnit.SECONDS).get(3, TimeUnit.SECONDS));
+        } finally {
+            executor.shutdownNow();
+        }
+    }
 
     @Test
     void testBuildDynamicThrowsWhenBothPriorityAndOrderedSet() {

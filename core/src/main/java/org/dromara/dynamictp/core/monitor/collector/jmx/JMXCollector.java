@@ -27,6 +27,7 @@ import javax.management.JMException;
 import javax.management.MBeanServer;
 import javax.management.ObjectName;
 import java.lang.management.ManagementFactory;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -65,7 +66,7 @@ public class JMXCollector extends AbstractCollector {
 
     @Override
     public String type() {
-        return CollectorTypeEnum.JMX.name().toLowerCase();
+        return CollectorTypeEnum.JMX.name().toLowerCase(Locale.ROOT);
     }
 
 }

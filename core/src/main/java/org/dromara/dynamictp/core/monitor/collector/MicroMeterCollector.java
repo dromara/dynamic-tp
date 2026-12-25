@@ -27,6 +27,7 @@ import org.dromara.dynamictp.common.util.CommonUtil;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -69,7 +70,7 @@ public class MicroMeterCollector extends AbstractCollector {
 
     @Override
     public String type() {
-        return CollectorTypeEnum.MICROMETER.name().toLowerCase();
+        return CollectorTypeEnum.MICROMETER.name().toLowerCase(Locale.ROOT);
     }
 
     public void gauge(ThreadPoolStats poolStats) {

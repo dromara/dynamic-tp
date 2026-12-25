@@ -17,6 +17,7 @@
 
 package org.dromara.dynamictp.core.monitor.collector;
 
+import java.util.Locale;
 import org.dromara.dynamictp.common.entity.ThreadPoolStats;
 import org.dromara.dynamictp.common.em.CollectorTypeEnum;
 import org.dromara.dynamictp.common.util.JsonUtil;
@@ -35,6 +36,6 @@ public class InternalLogCollector extends AbstractCollector {
 
     @Override
     public String type() {
-        return CollectorTypeEnum.INTERNAL_LOGGING.name().toLowerCase();
+        return CollectorTypeEnum.INTERNAL_LOGGING.name().toLowerCase(Locale.ROOT);
     }
 }
